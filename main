@@ -1,0 +1,41 @@
+import asyncio
+import logging
+from aiogram import Bot, Dispatcher, F
+from aiogram.types import Message
+from aiogram.filters import CommandStart, Command
+
+from config import TOKEN
+
+bot = Bot(token=TOKEN)
+dp = Dispatcher()
+
+
+@dp.message(CommandStart())
+async def start_answer(message: Message):
+    await message.answer("Братан я тут, чего хотел?")
+    logging.info("UserWrote /start ")
+
+
+@dp.message(Command("wait"))
+async def wait(message: Message):
+    await message.answer("Жду 5 секунд...")
+    await asyncio.sleep(5)
+    await message.answer("Я подождал 5 секунд...")
+
+
+@dp.message(F.text)
+async def text_logging(message: Message):
+    await message.answer(f"Ты написал: {message.text}")
+    logging.info(f"UserWrote: {message.text}")
+
+
+async def main():
+    await dp.start_polling(bot)
+
+
+if __name__ == '__main__':
+    logging.basicConfig(level=logging.INFO)
+    try:
+        asyncio.run(main())
+    except KeyboardInterrupt:
+        print("Exit")
